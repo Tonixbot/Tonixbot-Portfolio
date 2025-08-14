@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tonix's Glub-folio</title>
+    <link rel="icon" href="images/belleIcon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles */
+        html {
+            scroll-behavior: smooth; /* Enables smooth scrolling for anchor links */
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #002d5b; 
+        }
+
+        /* Canvas for the bubble animation (background) */
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Behind all content */
+        }
+
+        /* "Sky" section container */
+        #sky-surface {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 2rem;
+            background: linear-gradient(to bottom, #87CEEB 0%, #1E90FF 100%); 
+            text-align: center;
+            color: #ffffff;
+        }
+
+        /* Wave divider separating sky from water */
+        .wave-divider {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+
+        .wave-divider svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 150px;
+        }
+
+        .wave-divider .shape-fill {
+            fill: #002d5b; 
+        }
+        
+        /* Underwater content container */
+        .underwater-content {
+            position: relative;
+            z-index: 1;
+            color: white;
+            padding: 4rem 2rem;
+            background-color: transparent;
+        }
+        
+        /* Navigation Styles */
+        nav a {
+            transition: color 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        nav a:hover {
+            color: #f0f8ff;
+        }
+
+        /* Slideshow Styles */
+        .slideshow-container {
+            position: relative;
+            margin: auto;
+        }
+        .slide {
+            display: none; /* Hide all slides by default */
+            text-align: center;
+            animation: fade 1.5s;
+        }
+        @keyframes fade {
+            from {opacity: .4} 
+            to {opacity: 1}
+        }
+        .slide img, .slide video {
+            max-width: 100%;
+            max-height: 60vh; /* Set a max height to handle tall images/videos */
+            margin: auto; /* Center the media */
+            object-fit: contain; /* Ensure media scales without distortion */
+        }
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0,0,0,0.3);
+        }
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+        .prev {
+            left: 0;
+        }
+        .prev:hover, .next:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for the bubble animation -->
+    <canvas id="background-canvas"></canvas>
+
+    <!-- Sky Surface Section with Navigation -->
+    <header id="sky-surface">
+        <!-- Navigation Menu -->
+        <nav class="w-full max-w-5xl mx-auto px-4 py-2 absolute top-0 right-0">
+            <ul class="flex justify-center md:justify-end space-x-4 md:space-x-6 text-lg font-bold">
+                <li><a href="#about">About</a></li>
+                <li><a href="#drawings">Drawings</a></li>
+                <li><a href="#renders">Renders</a></li>
+                <li><a href="#animations">Animations</a></li>
+                <li><a href="#contact">Socials</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main header content -->
+        <div class="flex-grow flex flex-col justify-center items-center p-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-2 text-shadow-lg">Tonixbot's Glub-folio!</h1>
+            <p class="text-xl md:text-2xl">Dive if you dare! <b>(CW: A lot of glubs and blubs)</b></p>
+        </div>
+
+        <!-- Wave Divider SVG for transition -->
+        <div class="wave-divider">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Underwater Content -->
+    <main class="underwater-content">
+        <div class="max-w-4xl mx-auto text-center space-y-16">
+             
+             <!-- About Section -->
+             <section id="about" class="pt-16">
+                 <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="md:w-1/2 bg-white/10 backdrop-blur-md rounded-xl p-8 space-y-4 text-center md:text-left">
+                        <h2 class="text-4xl font-bold">About Me</h2>
+                        <p class="text-lg">
+                            Hi! Im Tonixbot, or Tonix for short. I'm an artist who likes and focuses on blubs and glubs! (or more known as underwater peril and dr*wn art). 
+                            Don't worry, once in a blue moon I do regular art. 
+                        </p>
+                         <p class="text-lg">
+                            And finally... I love to glub Belle Fontiere from SMG4 and Meta Runner! 
+                         </p>
+                         <p class="text-lg"><b>Say hi! &rarr;</b></p>
+                    </div>
+                    <div class="md:w-1/2">
+                        <img src="images/Belle.gif" alt="About Me GIF" class="rounded-lg shadow-lg w-full h-auto" onerror="this.onerror=null;this.src='https://placehold.co/500x400/1E90FF/FFFFFF?text=Image+Not+Found';">
+                    </div>
+                </div>
+             </section>
+
+             <!-- Drawings Section -->
+             <section id="drawings" class="pt-16">
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-8 space-y-6">
+                    <h2 class="text-4xl font-bold">Drawings</h2>
+                    <p class="text-lg">I tend to draw using Medibang Paint or Ibis Paint. Here's some of my best drawings (IMO):</p>
+                    <div id="drawings-slideshow" class="slideshow-container">
+                                                <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dgtlsku-39325620-1a8c-455c-8bed-feca6e8f7a7c.png/v1/fit/w_828,h_1108,q_70,strp/art_trade__belle_s_pearl_peril_by_tonixbot_dgtlsku-414w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTI4MCIsInBhdGgiOiJcL2ZcL2MyN2E1NzM2LThjNzgtNDVlZS04MDFjLTBlOTYyYzMwNmI0NVwvZGd0bHNrdS0zOTMyNTYyMC0xYThjLTQ1NWMtOGJlZC1mZWNhNmU4ZjdhN2MucG5nIiwid2lkdGgiOiI8PTk1NiJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.vrNR9wG83ZdYNS-U9bdkyxRlac9mHcmTOEuIJHhvt_Y" alt="Belle blub">
+                        </div>
+                        <div class="slide">
+                            <!--UZI and V -->
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dgf0s7d-7caf9b4b-3ca0-4ede-b2d3-df574af4ca19.png/v1/fit/w_828,h_1118,q_70,strp/v_and_uzi_in__pool_trapped__by_tonixbot_dgf0s7d-414w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTQ1OSIsInBhdGgiOiJcL2ZcL2MyN2E1NzM2LThjNzgtNDVlZS04MDFjLTBlOTYyYzMwNmI0NVwvZGdmMHM3ZC03Y2FmOWI0Yi0zY2EwLTRlZGUtYjJkMy1kZjU3NGFmNGNhMTkucG5nIiwid2lkdGgiOiI8PTEwODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.K1qTCwDFlOMTiB1yHy67F9B5oYGgC1wIkpo3rLa3k0U" alt="Drawing 2">
+                        </div>
+                        <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dfo2aiy-bc8e489e-dc8f-43b2-8d0e-22901a57fb4e.png/v1/fit/w_828,h_1070,q_70,strp/rei_in_peril__by_tonixbot_dfo2aiy-414w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTY1NSIsInBhdGgiOiJcL2ZcL2MyN2E1NzM2LThjNzgtNDVlZS04MDFjLTBlOTYyYzMwNmI0NVwvZGZvMmFpeS1iYzhlNDg5ZS1kYzhmLTQzYjItOGQwZS0yMjkwMWE1N2ZiNGUucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.h2-Eiec3aqdYMoqMk-qHzfN7VEFXfe8VZRwp1vw3ynI" alt="Drawing 3">
+                        </div>
+
+                        <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dfndokx-2326ba99-fed0-489c-9adf-8f77d61453bc.png/v1/fit/w_471,h_579,q_70,strp/saiko_s_flooded_peril__art_trade__by_tonixbot_dfndokx-375w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NTc5IiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kZm5kb2t4LTIzMjZiYTk5LWZlZDAtNDg5Yy05YWRmLThmNzdkNjE0NTNiYy5wbmciLCJ3aWR0aCI6Ijw9NDcxIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmltYWdlLm9wZXJhdGlvbnMiXX0.QOgMiBRXbiIjLqSU-LByJLfDXsmidzZ-tWnIKCWOtgc" alt="Drawing 4">
+                        </div>
+
+                        <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dfmlsxi-c4e49b92-88f2-4efd-a26e-1746dc421e0b.png/v1/fill/w_1045,h_765,q_70,strp/_art_trade__meggy_s_aquarium_troubles_by_tonixbot_dfmlsxi-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9OTM3IiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kZm1sc3hpLWM0ZTQ5YjkyLTg4ZjItNGVmZC1hMjZlLTE3NDZkYzQyMWUwYi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.wkMSwS7MzXgaPcBBcrbk3xaZZbZdb5J_9D02UDGG-_c" alt="Drawing 5">
+                        </div>
+
+                        <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dfm45ip-82683652-474c-411e-be36-dfc2cdf882a2.png/v1/fit/w_828,h_976,q_70,strp/_tonix_choice_glubbies__glubbin_but_still_rockin_by_tonixbot_dfm45ip-414w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTUwOSIsInBhdGgiOiJcL2ZcL2MyN2E1NzM2LThjNzgtNDVlZS04MDFjLTBlOTYyYzMwNmI0NVwvZGZtNDVpcC04MjY4MzY1Mi00NzRjLTQxMWUtYmUzNi1kZmMyY2RmODgyYTIucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.1NE5TN_3Xo8d01Vz84G8Ekwade0_GLlrCwgu3TZhZVg" alt="Drawing 6">
+                        </div>
+
+                        <div class="slide">
+                            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dez47dp-cf1dbc85-e046-4108-9118-c317a1263f27.png/v1/fit/w_570,h_741,q_70,strp/a_boxed_cat_by_tonixbot_dez47dp-375w-2x.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzQxIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kZXo0N2RwLWNmMWRiYzg1LWUwNDYtNDEwOC05MTE4LWMzMTdhMTI2M2YyNy5wbmciLCJ3aWR0aCI6Ijw9NTcwIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmltYWdlLm9wZXJhdGlvbnMiXX0.vpx0qDIrtxpI-J7UiWpY5IqudQVwPqVlp6fmTl4IbBQ" alt="Drawing 7">
+                        </div>
+
+                        <a class="prev">&#10094;</a><a class="next">&#10095;</a>
+                    </div>
+                </div>
+             </section>
+
+             <!-- Renders Section -->
+             <section id="renders" class="pt-16">
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-8 space-y-6">
+                    <h2 class="text-4xl font-bold">Renders</h2>
+                    <p class="text-lg">I do my renders in blender, and use models from the web or my friends. Here is me best work: </p>
+                    <div id="renders-slideshow" class="slideshow-container">
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/djqqr01-966718db-563b-4069-a517-e7b6d7e1e9b3.png/v1/fill/w_1192,h_670,q_70,strp/fuuka_glubs_by_tonixbot_djqqr01-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kanFxcjAxLTk2NjcxOGRiLTU2M2ItNDA2OS1hNTE3LWU3YjZkN2UxZTliMy5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.nvxWp40rYf04jvlYQzYDnw4vtdbAE5ebtZhJyAhBZR0" alt="Render 1"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dk6b2nh-2b7dca6d-2101-4201-95b7-f0e0da2e158f.png/v1/fill/w_1192,h_670,q_70,strp/melony_drownin___my_style__by_tonixbot_dk6b2nh-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kazZiMm5oLTJiN2RjYTZkLTIxMDEtNDIwMS05NWI3LWYwZTBkYTJlMTU4Zi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.UxBAXyL11flBXx6eCwLk3F0-S13hJJKD546IPY0ipR0" alt="Render 2"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/djwways-0b80adf9-5d6d-48e8-8bae-2bb5e86a161b.png/v1/fill/w_1192,h_670,q_70,strp/sayori_ship_by_tonixbot_djwways-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kand3YXlzLTBiODBhZGY5LTVkNmQtNDhlOC04YmFlLTJiYjVlODZhMTYxYi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.fYP1ozKzMo0l13oRVuYVloI2boeg_PZFtuD3IwajbDQ" alt="Render 3"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/djosjdw-6a66afc0-7dc4-4894-b8ed-3cca8b11b87f.png/v1/fill/w_1192,h_670,q_70,strp/belle_s_golden_bikini_by_tonixbot_djosjdw-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kam9zamR3LTZhNjZhZmMwLTdkYzQtNDg5NC1iOGVkLTNjY2E4YjExYjg3Zi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.m2tfACMVD5Zh9Uzla57jkDH60YLBzAn4aUD5RgwFYoA" alt="Render 4"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dj2ht4m-ad2ddbbf-e5d4-4636-890b-4069a9791eb3.png/v1/fill/w_1192,h_670,q_70,strp/tari_glub_in_jolly_roger_bay____by_tonixbot_dj2ht4m-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kajJodDRtLWFkMmRkYmJmLWU1ZDQtNDYzNi04OTBiLTQwNjlhOTc5MWViMy5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.O71FvKKqjdrlIlIRgE9WjXrZNJ3FdUxsNpLj9iXTFFs" alt="Render 5"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/djpgahw-11578d6a-6951-4f0d-9dca-88624b47b1f3.png/v1/fill/w_1192,h_670,q_70,strp/more_belle_glubs__by_tonixbot_djpgahw-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kanBnYWh3LTExNTc4ZDZhLTY5NTEtNGYwZC05ZGNhLTg4NjI0YjQ3YjFmMy5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.MOd13gu34Jwlrx_boauxM3iqtOIjY-pSMMvHzE-2wwc" alt="Render 6"></div>
+                        <div class="slide"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c27a5736-8c78-45ee-801c-0e962c306b45/dj2ymmz-47d79220-107c-4e5c-a5ec-17a086dc4701.png/v1/fill/w_1192,h_670,q_70,strp/meggy_s_deadlift_by_tonixbot_dj2ymmz-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6IlwvZlwvYzI3YTU3MzYtOGM3OC00NWVlLTgwMWMtMGU5NjJjMzA2YjQ1XC9kajJ5bW16LTQ3ZDc5MjIwLTEwN2MtNGU1Yy1hNWVjLTE3YTA4NmRjNDcwMS5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.5T_PohIgEyEKqogvQH5fAuOnsSFri1dXVPFVWGkOi34" alt="Render 7"></div>
+                        <a class="prev">&#10094;</a><a class="next">&#10095;</a>
+                    </div>
+                </div>
+             </section>
+
+
+             <!-- Animations Section -->
+            <section id="animations" class="pt-16">
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-8 space-y-6">
+                <h2 class="text-4xl font-bold">Animations</h2>
+                <p class="text-lg">Some of my recent animations.</p>
+        
+                <!-- Flex container to center the video player -->
+                <div class="flex justify-center">
+                    <!-- Container to control the video's width -->
+                    <div class="w-full max-w-2xl">
+                        <div class="aspect-w-16 aspect-h-9">
+                            <iframe class="rounded-lg" width="700" height="350"
+                                src="https://www.youtube.com/embed/J0YydiuDu9Y?si=qGAu7BT2YxAmqO_6" title="YouTube video player"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                </section>
+
+         
+             <!-- Contact and comission Section -->
+             <section id="contact" class="pt-16">
+                 <div class="bg-white/10 backdrop-blur-md rounded-xl p-8 space-y-4">
+                    <h2 class="text-4xl font-bold">Socials and Comissions</h2>
+                    <p class="text-lg">
+                        You can find me here!
+                    </p>
+                       <div class="flex justify-center items-center gap-8 pt-4">
+                        <!-- Discord -->
+                        <a href="https://discord.gg/tF9qDfkFjx" target="_blank" rel="noopener noreferrer" title="Discord" class="text-white hover:text-blue-400 transition-colors">
+                            <img class="w-10 h-10" src="https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d80db9971f10a9757c99_Symbol.svg" alt="">
+                        </a>
+                        <!-- X (Twitter) -->
+                        <a href="https://twitter.com/tonixbot" target="_blank" rel="noopener noreferrer" title="X" class="text-white hover:text-blue-400 transition-colors">
+                            <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.602.75zM11.47 13.835h1.36L4.323 2.145H2.865l8.607 11.69z"/></svg>
+                        </a>
+                        <!-- Bluesky -->
+                        <a href="https://bsky.app/profile/tonixbot.bsky.social" target="_blank" rel="noopener noreferrer" title="Bluesky" class="text-white hover:text-blue-400 transition-colors">
+                            <img class="w-10 h-10" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Bluesky_Logo.svg/900px-Bluesky_Logo.svg.png?20240211144739" alt="">
+                        </a>
+                    </div>
+                    
+                     <p class="text-lg">
+                        Comission or support me here!
+                    </p>
+
+                    <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'Z8Z61H1A49');kofiwidget2.draw();</script> 
+                </div>
+             </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Canvas Setup ---
+        const canvas = document.getElementById('background-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- Bubble Logic ---
+        const bubbles = [];
+        const bubbleCount = 35; 
+
+        function createBubble() {
+            return {
+                x: Math.random() * canvas.width,
+                y: canvas.height + Math.random() * 100,
+                radius: 2 + Math.random() * 12, 
+                speed: 0.5 + Math.random() * 1.5, 
+                opacity: 0.2 + Math.random() * 0.6 
+            };
+        }
+
+        for (let i = 0; i < bubbleCount; i++) {
+            bubbles.push(createBubble());
+        }
+
+        // --- Animation Loop ---
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#002d5b';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            bubbles.forEach((bubble, index) => {
+                bubble.y -= bubble.speed;
+                ctx.beginPath();
+                ctx.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${bubble.opacity})`;
+                ctx.fill();
+                ctx.closePath();
+
+                if (bubble.y < -bubble.radius) {
+                    bubbles[index] = createBubble();
+                    bubbles[index].y = canvas.height + bubbles[index].radius; 
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- Slideshow Logic ---
+        function initializeSlideshow(containerId, intervalTime = 10000) {
+            const slideshowContainer = document.getElementById(containerId);
+            if (!slideshowContainer) return;
+
+            const slides = slideshowContainer.getElementsByClassName("slide");
+            const prevButton = slideshowContainer.querySelector(".prev");
+            const nextButton = slideshowContainer.querySelector(".next");
+            let slideIndex = 1;
+            let autoPlayInterval;
+
+            function showSlides(n) {
+                if (n > slides.length) { slideIndex = 1; }
+                if (n < 1) { slideIndex = slides.length; }
+
+                for (let i = 0; i < slides.length; i++) {
+                    slides[i].style.display = "none";
+                }
+                slides[slideIndex - 1].style.display = "block";
+            }
+
+            function plusSlides(n) {
+                clearInterval(autoPlayInterval);
+                showSlides(slideIndex += n);
+                startAutoPlay();
+            }
+            
+            function startAutoPlay() {
+                autoPlayInterval = setInterval(() => {
+                    plusSlides(1);
+                }, intervalTime);
+            }
+
+            if (prevButton && nextButton) {
+                prevButton.onclick = () => plusSlides(-1);
+                nextButton.onclick = () => plusSlides(1);
+            }
+
+            showSlides(slideIndex);
+            startAutoPlay();
+        }
+
+        // Initialize all slideshows on the page
+        initializeSlideshow('drawings-slideshow', 10000);
+        initializeSlideshow('renders-slideshow', 10000);
+
+    </script>
+
+</body>
+</html>
